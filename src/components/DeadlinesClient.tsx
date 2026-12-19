@@ -362,7 +362,7 @@ export default function DeadlinesClient({
       </div>
 
       {/* Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-1.5 pb-1">
         <button
           onClick={() => setTypeFilter("all")}
           className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
