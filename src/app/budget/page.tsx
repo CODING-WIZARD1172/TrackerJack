@@ -1,20 +1,26 @@
 import AppShell from "@/components/AppShell";
+import BudgetClient from "@/components/BudgetClient";
 import { createClient } from "@/lib/supabase/server";
+import type { Expense, MonthlyBudget } from "@/lib/budget";
 
-export default async function Page() {
+export default async function BudgetPage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const [expensesRes, budgetsRes] = await Promise.all([
+    supabase.from("expenses").select("*").order("spent_at", { ascending: false }),
+    supabase.from("monthly_budgets").select("*"),
+  ]);
+
   return (
     <AppShell title="Budget" userEmail={user?.email}>
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">Budget</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Phase 4 will add monthly ₹ budgets, Paytm quick-add, and CSV/text import.
-        </p>
-      </div>
+      <BudgetClient
+        userId={user?.id ?? ""}
+        initialExpenses={(expensesRes.data ?? []) as Expense[]}
+        initialBudgets={(budgetsRes.data ?? []) as MonthlyBudget[]}
+      />
     </AppShell>
   );
 }
