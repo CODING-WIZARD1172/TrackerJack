@@ -1,20 +1,27 @@
 import AppShell from "@/components/AppShell";
+import DeadlinesClient from "@/components/DeadlinesClient";
 import { createClient } from "@/lib/supabase/server";
+import type { Course } from "@/lib/attendance";
+import type { Reminder } from "@/lib/reminders";
 
-export default async function Page() {
+export default async function DeadlinesPage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const [remindersRes, coursesRes] = await Promise.all([
+    supabase.from("reminders").select("*").order("due_at", { ascending: true }),
+    supabase.from("courses").select("*").order("created_at", { ascending: true }),
+  ]);
+
   return (
     <AppShell title="Deadlines" userEmail={user?.email}>
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">Deadlines</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Phase 3 will add exams, projects, .ics calendar export, and iOS push alerts.
-        </p>
-      </div>
+      <DeadlinesClient
+        userId={user?.id ?? ""}
+        initialReminders={(remindersRes.data ?? []) as Reminder[]}
+        courses={(coursesRes.data ?? []) as Course[]}
+      />
     </AppShell>
   );
 }
